@@ -1,0 +1,5 @@
+from .diff import Change, compare
+from .package import Package, load
+
+__version__ = "1.0.0"
+__all__ = ["Change", "Package", "compare", "load", "__version__"]
