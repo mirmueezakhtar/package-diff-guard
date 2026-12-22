@@ -11,15 +11,15 @@ from .package import Package, PackageError, from_bytes, from_registry
 from .webapp import UserError, uploads
 
 APP = {
-    "name": "package-diff-guard", "colors": ["#7a3b94", "#d9abeb", "#47205a"], "icon": "box",
+    "name": "package-diff-guard", "colors": ["#7a3b94", "#d9abeb", "#47205a"], "icon": "box", "nav": "top",
     "about": "Compares two versions of an npm or PyPI package and shows what the new one can do that the old one could not.",
     "foot": "Packages are read in memory. Nothing is installed or run.",
     "tabs": [
-        {"id": "registry", "icon": "cloud", "title": "Compare two versions", "looks": [["play", "Code that runs during the installation"], ["key", "Reading tokens and keys"], ["send", "New addresses and uploads"], ["search", "Hidden or encoded code"]], "label": "npm or PyPI", "text": "Both versions are loaded from the official registry.", "button": "Compare versions", "example": True,
+        {"id": "registry", "form": "bar", "icon": "cloud", "title": "Compare two versions", "looks": [["play", "Code that runs during the installation"], ["key", "Reading tokens and keys"], ["send", "New addresses and uploads"], ["search", "Hidden or encoded code"]], "label": "npm or PyPI", "text": "Both versions are loaded from the official registry.", "button": "Compare versions", "example": True,
          "fields": [{"name": "kind", "type": "select", "label": "Registry", "options": [["npm", "npm"], ["pypi", "PyPI"]]}, {"name": "name", "type": "text", "label": "Package", "placeholder": "express"},
                     {"name": "old", "type": "text", "label": "Version you have", "placeholder": "4.19.2"}, {"name": "new", "type": "text", "label": "Version you want", "placeholder": "4.21.2"}],
          "empty": ["Check an update before you install it", "A normal update changes code. A hijacked one also starts programs, reads keys or hides something. The example is an invented package with hidden code."]},
-        {"id": "files", "icon": "files", "title": "Compare two files", "label": "Two files", "text": "Compare packages that you already have.", "button": "Compare files",
+        {"id": "files", "form": "bar", "icon": "files", "title": "Compare two files", "label": "Two files", "text": "Compare packages that you already have.", "button": "Compare files",
          "fields": [{"name": "old", "type": "files", "label": "Old version", "hint": ".tgz, .whl or .tar.gz"}, {"name": "new", "type": "files", "label": "New version", "hint": ".tgz, .whl or .tar.gz"}],
          "empty": ["Works without internet", "Good for private packages and for samples that are already gone from the registry."]},
     ],
