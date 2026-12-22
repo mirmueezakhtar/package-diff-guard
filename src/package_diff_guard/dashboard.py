@@ -11,15 +11,15 @@ from .package import Package, PackageError, from_bytes, from_registry
 from .webapp import UserError, uploads
 
 APP = {
-    "name": "package-diff-guard", "accent": ["#6b3a7d", "#d5a6e6"],
+    "name": "package-diff-guard", "colors": ["#7a3b94", "#d9abeb", "#47205a"], "icon": "box",
     "about": "Compares two versions of an npm or PyPI package and shows what the new one can do that the old one could not.",
     "foot": "Packages are read in memory. Nothing is installed or run.",
     "tabs": [
-        {"id": "registry", "label": "npm or PyPI", "text": "Both versions are loaded from the official registry.", "button": "Compare versions", "example": True,
+        {"id": "registry", "icon": "cloud", "title": "Compare two versions", "looks": [["play", "Code that runs during the installation"], ["key", "Reading tokens and keys"], ["send", "New addresses and uploads"], ["search", "Hidden or encoded code"]], "label": "npm or PyPI", "text": "Both versions are loaded from the official registry.", "button": "Compare versions", "example": True,
          "fields": [{"name": "kind", "type": "select", "label": "Registry", "options": [["npm", "npm"], ["pypi", "PyPI"]]}, {"name": "name", "type": "text", "label": "Package", "placeholder": "express"},
                     {"name": "old", "type": "text", "label": "Version you have", "placeholder": "4.19.2"}, {"name": "new", "type": "text", "label": "Version you want", "placeholder": "4.21.2"}],
          "empty": ["Check an update before you install it", "A normal update changes code. A hijacked one also starts programs, reads keys or hides something. The example is an invented package with hidden code."]},
-        {"id": "files", "label": "Two files", "text": "Compare packages that you already have.", "button": "Compare files",
+        {"id": "files", "icon": "files", "title": "Compare two files", "label": "Two files", "text": "Compare packages that you already have.", "button": "Compare files",
          "fields": [{"name": "old", "type": "files", "label": "Old version", "hint": ".tgz, .whl or .tar.gz"}, {"name": "new", "type": "files", "label": "New version", "hint": ".tgz, .whl or .tar.gz"}],
          "empty": ["Works without internet", "Good for private packages and for samples that are already gone from the registry."]},
     ],
@@ -37,6 +37,28 @@ def _line(pkg: Package, c: Change) -> str:
     return "".join(x if x.isprintable() else "?" for x in text[:400]) + (" ..." if len(text) > 400 else "")
 
 
+def _size(n: int) -> str:
+    return f"{n:,} bytes" if n < 2048 else f"{n / 1024:,.0f} KB"
+
+
+def _tiles(old: Package, new: Package, changes: list[Change]) -> dict:
+    """The files of the new version. Changed and suspicious ones first, a larger file is wider."""
+    order = {"high": 0, "medium": 1, "low": 2}
+    worst: dict[str, str] = {}
+    for c in changes:
+        if c.file and order.get(c.level, 3) < order.get(worst.get(c.file, ""), 3):
+            worst[c.file] = c.level
+    rows = []
+    for name, data in new.files.items():
+        state = "new" if name not in old.files else "changed" if old.files[name] != data else ""
+        if state or name in worst:
+            level = {"high": "critical", "medium": "medium"}.get(worst.get(name, ""), "low")
+            rows.append((("critical", "medium", "low").index(level), -len(data), {"name": name, "level": level, "note": f"{state or 'same'}, {_size(len(data))}", "weight": min(14, 2 + int(len(data) ** 0.25))}))
+    rows.sort(key=lambda r: r[:2])
+    more = f" The first 40 of {len(rows)} are shown." if len(rows) > 40 else ""
+    return {"type": "tiles", "title": "Changed files", "text": "A larger file is wider." + more, "files": [r[2] for r in rows[:40]], "key": [["critical", "can do harm"], ["medium", "look at it"], ["low", "nothing risky found"]]}
+
+
 def _result(old: Package, new: Package) -> dict:
     if old.kind != new.kind:
         raise UserError(f"{old.label} is a {old.kind} package and {new.label} a {new.kind} package.")
@@ -48,8 +70,9 @@ def _result(old: Package, new: Package) -> dict:
     changed = sum(new.files[f] != old.files[f] for f in set(new.files) & set(old.files))
     return {"verdict": {"level": level, "title": title, "text": f"{old.label} to {new.label}. {text}", "score": points},
             "stats": [[added, "new files"], [changed, "changed"], [gone, "removed"], [len(changes), "findings"]],
+            "visual": _tiles(old, new, changes) if new.files != old.files else None,
             "groups": [g for g in ({"title": "Look at these first", "items": [i for i in items if i["level"] != "low"]}, {"title": "Small changes", "items": [i for i in items if i["level"] == "low"]}) if g["items"]],
-            "downloads": [{"label": "as JSON", "name": "package-diff.json", "text": json.dumps({"old": old.label, "new": new.label, "verdict": verdict(points), "score": points,
+            "downloads": [{"label": "Save as JSON", "name": "package-diff.json", "text": json.dumps({"old": old.label, "new": new.label, "verdict": verdict(points), "score": points,
                                                                                               "changes": [{**c.__dict__, "level": c.level} for c in changes]}, indent=2, ensure_ascii=False)}]}
 
 
