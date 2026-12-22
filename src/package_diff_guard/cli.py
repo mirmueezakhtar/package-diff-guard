@@ -7,14 +7,28 @@ import sys
 from . import __version__
 from .diff import compare, score, verdict
 from .package import PackageError, load
+from .term import paint
 
 TEXT = {"stop": "STOP    do not install this version before somebody has read the code", "review": "REVIEW  look at these changes before you update",
         "ok": "OK      no new risky behavior found"}
 
 
+def _ui(argv: list[str]) -> int:
+    from .dashboard import APP, ACTIONS
+    from .webapp import serve
+    p = argparse.ArgumentParser(prog="package-diff-guard ui", description="Opens the dashboard in the browser.")
+    p.add_argument("--port", type=int, default=0, help="default: a free one")
+    p.add_argument("--no-browser", action="store_true", help="only print the address")
+    a = p.parse_args(argv)
+    return serve(APP, ACTIONS, a.port, not a.no_browser)
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["ui"]:
+        return _ui(argv[1:])
     p = argparse.ArgumentParser(prog="package-diff-guard", description="Shows what a new version of a package can do that the old one could not.",
-                                epilog="A package is a file (.tgz, .whl, .tar.gz), a folder, npm:name@1.2.3 or pypi:name==1.2.3")
+                                epilog="A package is a file (.tgz, .whl, .tar.gz), a folder, npm:name@1.2.3 or pypi:name==1.2.3. 'package-diff-guard ui' opens the dashboard in the browser.")
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("old")
     p.add_argument("new")
@@ -37,11 +51,11 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"old": old.label, "new": new.label, "verdict": v, "score": points, "changes": [{**c.__dict__, "level": c.level} for c in changes]}, indent=2, ensure_ascii=False))
     else:
         clean = lambda s: "".join(c if c.isprintable() else "?" for c in s)
-        print(f"{clean(old.label)} -> {clean(new.label)}\n{TEXT[v]}  ({points}/100)\n")
+        print(paint(f"{clean(old.label)} -> {clean(new.label)}\n{TEXT[v]}  ({points}/100)\n"))
         shown = [c for c in changes if a.all or c.level != "low"]
         for c in shown:
             where = clean(c.file) + (f":{c.line}" if c.line else "")
-            print(f"  {c.level.upper():6} {clean(c.text)}" + (f"\n         {where}" if where else ""))
+            print(paint(f"  {c.level.upper():6} {clean(c.text)}" + (f"\n         {where}" if where else "")))
         if len(changes) > len(shown):
             print(f"  {len(changes) - len(shown)} small changes, see them with --all")
     return 1 if v == "stop" or v == a.fail_on else 0
