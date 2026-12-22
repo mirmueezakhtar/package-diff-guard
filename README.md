@@ -4,6 +4,8 @@
 
 Compares two versions of an npm or PyPI package and shows what the new one can do that the old one could not: start programs, read keys, send data, hide code.
 
+![The dashboard of package-diff-guard](docs/demo.gif)
+
 **Why?** In 2025 and 2026, worms like Shai-Hulud and ChainDrop took over the accounts of real developers and put malware into updates of packages that people already trusted. A list of known bad packages does not help in the first hours. And since npm blocks install scripts by default, attackers hide the code in a normal function instead ([InfoWorld](https://infoworld.com/article/4224395/new-npm-malware-finds-a-way-around-install-script-defenses.html)). But the change is always visible when you compare the two versions.
 
 ```
@@ -22,6 +24,16 @@ STOP    do not install this version before somebody has read the code  (93/100)
   1 small changes, see them with --all
 ```
 
+## Features
+
+- Compares two versions from npm or PyPI, or two files
+- Reports only what is new: starting programs, reading keys, sending data, hiding code
+- Shows the exact line of code for each finding
+- A map of all changed files, with the dangerous ones in red
+- Runs in the browser, in the terminal and as a GitHub Action
+
+**Who is it for?** Developers and teams who want to look at an update before they install it.
+
 ## Install
 
 ```bash
@@ -36,20 +48,35 @@ Every [release](https://github.com/mirmueezakhtar/package-diff-guard/releases) a
 package-diff-guard ui
 ```
 
-![The dashboard of package-diff-guard](docs/demo.gif)
-
-<details>
-<summary>Dark colors and phone</summary>
-
-![Dark colors](docs/dark.png)
-
-<img src="docs/phone.png" width="300" alt="On a phone">
-
-</details>
-
 Type a package and two versions, or choose two files. Every finding shows the line of code it is about.
 
 The page runs on your computer, and only your computer can open it.
+
+## Screenshots
+
+### Compare two versions
+
+Type a package, the version you have and the version you want. The example is an invented package whose new version hides code in a normal function.
+
+![Compare two versions](docs/screen-registry.png)
+
+### Dark colors and phone
+
+<img src="docs/dark.png" width="640" alt="Dark colors"> <img src="docs/phone.png" width="190" alt="On a phone">
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Old version] --> C[Read in memory]
+  B[New version] --> C
+  C --> D[What can each file do?]
+  D --> E[Keep only what is new]
+  E --> F{Score}
+  F -->|0 to 24| G[OK]
+  F -->|25 to 69| H[Review]
+  F -->|70 and more| I[Stop]
+```
 
 ## Use
 
