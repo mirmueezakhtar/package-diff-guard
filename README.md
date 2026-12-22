@@ -36,7 +36,16 @@ Every [release](https://github.com/mirmueezakhtar/package-diff-guard/releases) a
 package-diff-guard ui
 ```
 
-![The dashboard of package-diff-guard](docs/dashboard.png)
+![The dashboard of package-diff-guard](docs/demo.gif)
+
+<details>
+<summary>Dark colors and phone</summary>
+
+![Dark colors](docs/dark.png)
+
+<img src="docs/phone.png" width="300" alt="On a phone">
+
+</details>
 
 Type a package and two versions, or choose two files. Every finding shows the line of code it is about.
 

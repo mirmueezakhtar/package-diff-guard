@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 (2026-12-23)
+
+- Both versions in one line, the result over the full width
+
 ## 1.2.0 (2026-12-23)
 
 - New design of the dashboard: a map of all changed files

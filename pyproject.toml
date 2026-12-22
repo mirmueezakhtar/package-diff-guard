@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "package-diff-guard"
-version = "1.2.0"
+version = "1.3.0"
 description = "Compares two versions of an npm or PyPI package and shows new risky behavior"
 readme = "README.md"
 license = { text = "MIT" }
