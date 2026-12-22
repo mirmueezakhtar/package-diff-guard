@@ -1,0 +1,31 @@
+name: package-diff-guard
+description: Shows what a new version of an npm or PyPI package can do that the old one could not
+branding: { icon: shield, color: purple }
+inputs:
+  old:
+    description: Old version (file or npm:name@1.2.3)
+    required: true
+  new:
+    description: New version
+    required: true
+  fail-on:
+    description: review or stop
+    default: "stop"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: "3.12"
+    - shell: bash
+      env:
+        OLD: ${{ inputs.old }}
+        NEW: ${{ inputs.new }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        pip install -q "$GITHUB_ACTION_PATH"
+        code=0
+        package-diff-guard "$OLD" "$NEW" --fail-on "$FAIL_ON" > "$RUNNER_TEMP/result.txt" || code=$?
+        cat "$RUNNER_TEMP/result.txt"
+        { echo '### package-diff-guard'; echo '~~~'; cat "$RUNNER_TEMP/result.txt"; echo '~~~'; } >> "$GITHUB_STEP_SUMMARY"
+        exit $code
