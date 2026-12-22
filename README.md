@@ -28,7 +28,7 @@ STOP    do not install this version before somebody has read the code  (93/100)
 pip install git+https://github.com/mirmueezakhtar/package-diff-guard
 ```
 
-Or download [package-diff-guard.pyz](https://github.com/mirmueezakhtar/package-diff-guard/releases/latest) and start it with `python package-diff-guard.pyz`. This one file is the whole program. It needs Python 3.10 or newer and no other libraries.
+Every [release](https://github.com/mirmueezakhtar/package-diff-guard/releases) also has the whole program as one file. Start it with `python package-diff-guard.pyz`. It needs Python 3.10 or newer and no other libraries.
 
 ## Dashboard
 
@@ -91,7 +91,7 @@ Packages are read in memory. Nothing is installed, unpacked to the disk or run. 
 ## GitHub Action
 
 ```yaml
-- uses: mirmueezakhtar/package-diff-guard@v1.1.0
+- uses: mirmueezakhtar/package-diff-guard@main
   with:
     old: npm:express@4.19.2
     new: npm:express@4.21.2
