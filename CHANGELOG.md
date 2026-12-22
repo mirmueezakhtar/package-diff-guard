@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (2026-12-23)
+
+- Dashboard in the browser: `package-diff-guard ui`
+- Colors in the terminal
+- One file for download in every release
+- GitHub Action
+
 ## 1.0.0 (2026-12-23)
 
 - Compares npm and PyPI packages from files, folders and the registries

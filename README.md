@@ -28,7 +28,19 @@ STOP    do not install this version before somebody has read the code  (93/100)
 pip install git+https://github.com/mirmueezakhtar/package-diff-guard
 ```
 
-No other libraries are needed.
+Or download [package-diff-guard.pyz](https://github.com/mirmueezakhtar/package-diff-guard/releases/latest) and start it with `python package-diff-guard.pyz`. This one file is the whole program. It needs Python 3.10 or newer and no other libraries.
+
+## Dashboard
+
+```bash
+package-diff-guard ui
+```
+
+![The dashboard of package-diff-guard](docs/dashboard.png)
+
+Type a package and two versions, or choose two files. Every finding shows the line of code it is about.
+
+The page runs on your computer, and only your computer can open it.
 
 ## Use
 
@@ -75,6 +87,18 @@ Packages are read in memory. Nothing is installed, unpacked to the disk or run. 
 - Only the package itself is compared. New dependencies are listed, their code is not checked.
 - Files above 5 MB are listed and not searched.
 - For PyPI, the source package is used if there is one. The wheel can be different.
+
+## GitHub Action
+
+```yaml
+- uses: mirmueezakhtar/package-diff-guard@v1.1.0
+  with:
+    old: npm:express@4.19.2
+    new: npm:express@4.21.2
+    fail-on: stop
+```
+
+The result is also shown on the summary page of the run.
 
 ## Tests
 
